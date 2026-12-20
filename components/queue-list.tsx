@@ -19,11 +19,17 @@ export function QueueList({
         v.token.toLowerCase().includes(query.toLowerCase()) &&
         (service === "all" || v.serviceId === service),
     )
-    .sort(
-      (a, b) =>
+    .sort((a, b) => {
+      if (view !== "waiting")
+        return (
+          (b.completedAt ?? b.startedAt ?? b.checkedInAt) -
+            (a.completedAt ?? a.startedAt ?? a.checkedInAt) || b.id - a.id
+        );
+      return (
         Number(a.eligibleAt > data.now) - Number(b.eligibleAt > data.now) ||
-        compare(a, b, data.now),
-    );
+        compare(a, b, data.now)
+      );
+    });
   const title =
     view === "waiting"
       ? "Waiting queue"
@@ -79,14 +85,17 @@ export function QueueList({
             <tr>
               <th scope="col">PATIENT</th>
               <th scope="col">SERVICE</th>
-              <th scope="col">PRIORITY</th>
+              <th scope="col">
+                {view === "waiting" ? "PRIORITY" : "PRIORITY AT CALL"}
+              </th>
               <th scope="col">ELIGIBLE WAIT</th>
             </tr>
           </thead>
           <tbody>
             {visits.map((v, i) => {
-              const early = v.eligibleAt > data.now;
-              const priority = lane(v, data.now);
+              const priorityAt = v.startedAt ?? data.now;
+              const early = v.eligibleAt > priorityAt;
+              const priority = lane(v, priorityAt);
               return (
                 <tr
                   key={v.id}

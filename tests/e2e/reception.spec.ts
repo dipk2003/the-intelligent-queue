@@ -61,6 +61,27 @@ test("search, service filter, modal focus and queue rules work", async ({
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).not.toBeVisible();
 });
+test("served visits keep their priority and waiting time from the call", async ({
+  page,
+  request,
+}) => {
+  const snapshot = await (await request.get("/api/queue")).json();
+  const visit = snapshot.visits.find(
+    (v: { token: string }) => v.token === "IQ-108",
+  );
+  visit.eligibleAt = visit.startedAt - 11 * 60_000;
+  snapshot.now = visit.startedAt + 61 * 60_000;
+  await page.route("**/api/queue", (route) =>
+    route.fulfill({ json: snapshot }),
+  );
+  await page.goto("/");
+  await page.getByRole("button", { name: "In service", exact: true }).click();
+  const row = page.getByRole("row").filter({ hasText: "IQ-108" });
+  await expect(row).toContainText("Walk-in / late");
+  await expect(row).toContainText("11 min");
+  await expect(row).not.toContainText("Long wait");
+});
+
 test("API rejects invalid bodies, cross-origin actions, and duplicate token", async ({
   request,
 }) => {
