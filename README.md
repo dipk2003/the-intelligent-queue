@@ -2,9 +2,11 @@
 
 A working reception app that chooses **who goes next and which available station can actually serve them**, with a readable reason for every assignment. Built with Next.js and TypeScript, with local SQLite and hosted PostgreSQL persistence. All sample tokens are fictional.
 
+**Live demo:** [the-intelligent-queue.onrender.com](https://the-intelligent-queue.onrender.com/) · Free Render web service and PostgreSQL · [Deployment checks](docs/deployment.md)
+
 ## Interface
 
-![Reception dashboard showing the live queue, patient priorities and station availability](docs/images/reception-desktop.png)
+![The running Render deployment showing the reception queue and station availability](docs/images/live-reception-desktop.png)
 
 <details>
 <summary>Mobile layout and patient check-in</summary>

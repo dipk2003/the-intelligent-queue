@@ -30,4 +30,4 @@ Production local SQLite HTTP `POST /api/queue`, including full response transfer
 
 Raw machine details and timestamp: [benchmark.json](benchmark.json). Reproduce after `npm run build` with `npm run bench`; reruns overwrite that JSON with actual new measurements. These figures are one local run, not a service-level guarantee.
 
-Node 24.13.0 prints its built-in SQLite experimental warning. The dependency toolchain can also emit npm/Playwright environment warnings. The app's tested browser flow had no uncaught JavaScript errors. No walkthrough video or hosted restart test is claimed by this record.
+Node 24.13.0 prints its built-in SQLite experimental warning. The dependency toolchain can also emit npm/Playwright environment warnings. The app's tested browser flow had no uncaught JavaScript errors. Hosted smoke-test details and commands are in [deployment.md](deployment.md). No walkthrough video is included.
