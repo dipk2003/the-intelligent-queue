@@ -1,0 +1,14 @@
+node_modules/
+.next/
+data/
+*.db
+*.db-shm
+*.db-wal
+.env*
+!.env.example
+test-results/
+playwright-report/
+coverage/
+artifacts/
+.DS_Store
+*.tsbuildinfo

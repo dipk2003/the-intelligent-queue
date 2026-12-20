@@ -1,0 +1,29 @@
+{
+  "measuredAt": "2026-12-20T13:57:29.164Z",
+  "scope": "Local production HTTP POST /api/queue Call Next, including response body transfer and JSON parsing; not browser click-to-screen or hosted latency.",
+  "machine": {
+    "cpu": "12th Gen Intel(R) Core(TM) i5-12500H",
+    "logicalCpus": 16,
+    "memoryGiB": 15.6,
+    "os": "win32 10.0.26200",
+    "node": "v24.13.0"
+  },
+  "results": [
+    {
+      "waitingVisits": 50,
+      "warmupRequests": 10,
+      "measuredRequests": 100,
+      "p50Ms": 13.55,
+      "p95Ms": 16.72,
+      "errors": 0
+    },
+    {
+      "waitingVisits": 500,
+      "warmupRequests": 10,
+      "measuredRequests": 100,
+      "p50Ms": 24.18,
+      "p95Ms": 27.52,
+      "errors": 0
+    }
+  ]
+}

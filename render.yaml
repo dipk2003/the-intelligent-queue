@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: the-intelligent-queue
+    runtime: node
+    plan: starter
+    region: singapore
+    numInstances: 1
+    buildCommand: npm ci && npm run build
+    startCommand: npm run seed && npm start
+    healthCheckPath: /api/health
+    autoDeployTrigger: commit
+    envVars:
+      - key: NODE_VERSION
+        value: 24.13.0
+      - key: DATABASE_PATH
+        value: /var/data/queue.db
+      - key: NEXT_TELEMETRY_DISABLED
+        value: "1"
+    disk:
+      name: queue-data
+      mountPath: /var/data
+      sizeGB: 1

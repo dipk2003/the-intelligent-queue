@@ -1,0 +1,29 @@
+# Verification record
+
+Verified locally on 20 December 2026 with Node 24.13.0, Windows 11 and Google Chrome.
+
+| Check                                      | Result                                    |
+| ------------------------------------------ | ----------------------------------------- |
+| TypeScript strict check                    | Pass                                      |
+| ESLint                                     | Pass                                      |
+| Production Next.js build                   | Pass                                      |
+| Unit/database tests                        | 27 pass                                   |
+| Browser/API/accessibility/responsive tests | 9 pass                                    |
+| Runtime dependency audit                   | 0 known vulnerabilities at execution time |
+
+The concurrency suite uses both independent processes with separate SQLite connections and simultaneous HTTP requests. Persistence verification closes and reopens the database. The browser flow also verifies refresh persistence and pause preservation after completion. Automated accessibility analysis reported zero WCAG A/AA violations for the reception screen and open check-in dialog; this does not substitute for every possible assistive-technology workflow.
+
+The first browser runs exposed a nonexact test locator, dialog initial focus, insufficient text contrast and same-origin validation against Next's internal URL. These were corrected and the full browser suite passed afterward. Fonts are bundled locally.
+
+## Measured benchmark
+
+Production local HTTP `POST /api/queue`, including full response transfer and JSON parsing; **not** click-to-screen or hosted latency. Intel i5-12500H, 16 logical CPUs, 15.6GiB RAM, Node 24.13.0. Ten warm-up calls followed by 100 measured calls per dataset. Before each call, all visits are restored to waiting and queue events cleared outside the timed interval. Each measured call actually assigns a patient.
+
+| Waiting visits | p50     | p95     | Errors (including warm-up) |
+| -------------- | ------- | ------- | -------------------------- |
+| 50             | 13.55ms | 16.72ms | 0                          |
+| 500            | 24.18ms | 27.52ms | 0                          |
+
+Raw machine details and timestamp: [benchmark.json](benchmark.json). Reproduce after `npm run build` with `npm run bench`; reruns overwrite that JSON with actual new measurements. These figures are one local run, not a service-level guarantee.
+
+Node 24.13.0 prints its built-in SQLite experimental warning. The dependency toolchain can also emit npm/Playwright environment warnings. The app's tested browser flow had no uncaught JavaScript errors. No walkthrough video or hosted restart test is claimed by this record.
