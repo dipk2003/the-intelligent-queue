@@ -19,6 +19,10 @@ The live HTTP smoke test passed on 20 December 2026 at 15:40 UTC:
 
 The test completes only its own new consultation visit. The seeded ECG urgency, long-wait and early-arrival examples remain available. The homepage screenshot in the README was captured from this public deployment.
 
+The reception redesign (`ea967f2`) was verified live at 16:30 UTC on 20 December 2026. An isolated Chrome session checked all four navigation views, IBM Plex Sans loading, check-in keyboard focus and zero uncaught browser errors. After this redeploy, the persistence check also confirmed the original database seed, completed smoke-test visit and consultation station's paused setting survived.
+
+The final interface update (`1339f0f`) was checked live at 16:34 UTC. Served visits retain their priority at the time they were called, and their history is ordered by visit time. All four views and check-in focus passed again without uncaught browser errors. The current desktop screenshots were captured from this version.
+
 ## Recheck after redeploy
 
 ```sh

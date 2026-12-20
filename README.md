@@ -17,6 +17,17 @@ A working reception app that chooses **who goes next and which available station
 
 </details>
 
+<details>
+<summary>In service, completed visits and activity log</summary>
+
+![In-service dashboard on the live Render deployment](docs/images/live-in-service.png)
+
+![Completed visits on the live Render deployment](docs/images/live-completed.png)
+
+![Activity log on the live Render deployment](docs/images/live-activity.png)
+
+</details>
+
 These are screenshots of the running application. The interface uses locally bundled IBM Plex Sans, navy navigation, a white workspace and teal actions. Reception staff can scan patient priority, eligible waiting time and station availability without leaving the queue. Short transitions respect reduced-motion preferences. Reproduce the local screenshots with `npm run build && npm run screenshots`; the capture script starts its own production server on port 3101 with fresh fictional seed data.
 
 ## Run locally

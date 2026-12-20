@@ -8,12 +8,12 @@ Verified locally on 20 December 2026 with Node 24.13.0, Windows 11 and Google Ch
 | ESLint                                     | Pass                                      |
 | Production Next.js build                   | Pass                                      |
 | Unit/database tests                        | 31 pass                                   |
-| Browser/API/accessibility/responsive tests | 9 pass                                    |
+| Browser/API/accessibility/responsive tests | 10 pass                                   |
 | Runtime dependency audit                   | 0 known vulnerabilities at execution time |
 
 The concurrency suite uses both independent processes with separate SQLite connections and simultaneous HTTP requests. Persistence verification closes and reopens the database. The browser flow also verifies refresh persistence and pause preservation after completion. Automated accessibility analysis reported zero WCAG A/AA violations for the reception screen and open check-in dialog; this does not substitute for every possible assistive-technology workflow.
 
-The first browser runs exposed a nonexact test locator, dialog initial focus, insufficient text contrast and same-origin validation against Next's internal URL. These were corrected and the full browser suite passed afterward. Fonts are bundled locally.
+The reception redesign was rechecked with all 31 backend tests and all 10 browser tests. Browser checks cover the full check-in and station lifecycle, the check-in dialog's keyboard focus, WCAG contrast and layouts at 320, 768, 1024 and 1440 pixels. A regression test verifies that served visits keep their priority and waiting time from the call even as the current time advances. The summary-card layout and secondary text contrast were corrected before the final passing run. IBM Plex Sans is bundled locally.
 
 The repository was also cloned from GitHub into a fresh temporary directory. The documented `npm ci`, `npm run seed`, `npm test` and `npm run build` commands passed there, independently of the working directory's installed packages or database.
 
