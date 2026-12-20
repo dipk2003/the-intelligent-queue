@@ -15,6 +15,8 @@ The concurrency suite uses both independent processes with separate SQLite conne
 
 The first browser runs exposed a nonexact test locator, dialog initial focus, insufficient text contrast and same-origin validation against Next's internal URL. These were corrected and the full browser suite passed afterward. Fonts are bundled locally.
 
+The repository was also cloned from GitHub into a fresh temporary directory. The documented `npm ci`, `npm run seed`, `npm test` and `npm run build` commands passed there, independently of the working directory's installed packages or database.
+
 ## Measured benchmark
 
 Production local HTTP `POST /api/queue`, including full response transfer and JSON parsing; **not** click-to-screen or hosted latency. Intel i5-12500H, 16 logical CPUs, 15.6GiB RAM, Node 24.13.0. Ten warm-up calls followed by 100 measured calls per dataset. Before each call, all visits are restored to waiting and queue events cleared outside the timed interval. Each measured call actually assigns a patient.

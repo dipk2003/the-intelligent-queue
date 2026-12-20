@@ -7,7 +7,7 @@
     "start": "next start --hostname 0.0.0.0",
     "seed": "tsx scripts/seed.ts",
     "test": "tsx --test tests/*.test.ts",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "next typegen && tsc --noEmit",
     "lint": "eslint .",
     "test:e2e": "playwright test",
     "bench": "tsx scripts/benchmark.ts"
