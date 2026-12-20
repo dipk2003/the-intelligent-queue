@@ -91,7 +91,7 @@ After connecting the repository in Render, create a Blueprint from `render.yaml`
 
 **Free-tier limits:** Render's free web service sleeps after 15 idle minutes, so its next request may take about a minute to wake it. Free PostgreSQL is limited to 1GB, expires after 30 days and has no backups. Only one free PostgreSQL instance is permitted per workspace. This deployment is a time-limited demonstration, not permanent free storage. See [Render free-plan documentation](https://render.com/docs/free).
 
-For external checks every five minutes, use the existing `/api/health` endpoint with the settings in [uptime monitoring](docs/uptime.md). The monitor needs separate activation; it does not run merely because this repository is deployed.
+On Render, the server calls its own public `/api/ping` endpoint every five minutes, starting 30 seconds after boot. This lightweight endpoint does not access the database or change the queue. Its JSON includes the process's self-ping counters and last success time. This is best effort: a stopped process cannot wake itself. See [self-ping and external monitoring](docs/uptime.md) for configuration and limits.
 
 ## Read these three files first
 

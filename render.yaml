@@ -18,6 +18,8 @@ services:
           property: connectionString
       - key: NEXT_TELEMETRY_DISABLED
         value: "1"
+      - key: SELF_PING_ENABLED
+        value: "true"
 databases:
   - name: intelligent-queue-db
     plan: free
