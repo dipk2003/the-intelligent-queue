@@ -23,6 +23,8 @@ The reception redesign (`ea967f2`) was verified live at 16:30 UTC on 20 December
 
 The final interface update (`1339f0f`) was checked live at 16:34 UTC. Served visits retain their priority at the time they were called, and their history is ordered by visit time. All four views and check-in focus passed again without uncaught browser errors. The current desktop screenshots were captured from this version.
 
+The Poppins font update (`6f50183`) was verified at 19:28 UTC on 20 December 2026 (21 December in India). The live app loaded Poppins for text, buttons and form inputs. All four dashboard screenshots were refreshed from this deployment, and navigation and check-in focus passed without uncaught browser errors.
+
 ## Recheck after redeploy
 
 ```sh

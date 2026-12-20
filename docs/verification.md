@@ -15,6 +15,8 @@ The concurrency suite uses both independent processes with separate SQLite conne
 
 The reception redesign was rechecked with all 31 backend tests and all 10 browser tests. Browser checks cover the full check-in and station lifecycle, the check-in dialog's keyboard focus, WCAG contrast and layouts at 320, 768, 1024 and 1440 pixels. A regression test verifies that served visits keep their priority and waiting time from the call even as the current time advances. The summary-card layout and secondary text contrast were corrected before the final passing run. The current interface bundles Poppins locally.
 
+For the Poppins font update, the production build, ESLint and all 10 browser tests passed again. The desktop, mobile and check-in screenshots were recaptured from the production build with the font loaded.
+
 The repository was also cloned from GitHub into a fresh temporary directory. The documented `npm ci`, `npm run seed`, `npm test` and `npm run build` commands passed there, independently of the working directory's installed packages or database.
 
 The additional PostgreSQL suite executes SQL with the PGlite PostgreSQL engine. It compares the seed and complete lifecycle against SQLite, checks input/conflict behavior, verifies initialization preserves data and forces an event-write error to prove the assignment rolls back. It does not simulate independent network connections; deployed PostgreSQL HTTP concurrency is verified separately when the service is available.
