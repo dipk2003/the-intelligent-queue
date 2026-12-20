@@ -1,6 +1,6 @@
 # The Intelligent Queue
 
-A working reception app that chooses **who goes next and which available station can actually serve them**, with a readable reason for every assignment. Built with Next.js, TypeScript and persistent SQLite. All sample tokens are fictional.
+A working reception app that chooses **who goes next and which available station can actually serve them**, with a readable reason for every assignment. Built with Next.js and TypeScript, with local SQLite and hosted PostgreSQL persistence. All sample tokens are fictional.
 
 ## Interface
 
@@ -27,7 +27,7 @@ npm run seed
 npm run dev
 ```
 
-Open http://localhost:3000. The seed is idempotent: it never resets existing visits. The default database is `data/queue.db`; `DATABASE_PATH` can override it. `npm start` runs the production build after `npm run build`. Stop and restart the server to verify that your changes remain saved.
+Open http://localhost:3000. The seed is idempotent: it never resets existing visits. The default database is `data/queue.db`; `DATABASE_PATH` can override it. If `DATABASE_URL` is present, the application uses PostgreSQL instead. `npm start` runs the production build after `npm run build`. Stop and restart the server to verify that your changes remain saved.
 
 For a fresh fictional dataset, stop the server and point `DATABASE_PATH` at a new file. Do not delete a database containing information you need. A fresh database seeds automatically on its first request. Time is relative to the first seed, then progresses normally; an old demo can therefore have aged appointments.
 
@@ -46,6 +46,8 @@ npm run bench
 The browser suite starts its own production server on port 3100 with a temporary database. Benchmarks use port 3200 and another temporary database. Both ports must be available. Tests use installed Google Chrome. Unit and database tests use a fixed clock. The optional [CI template](docs/ci-template.yml) installs Chrome and runs lint, types, backend tests, production build and browser tests. Copy it to `.github/workflows/ci.yml` with credentials that have workflow permission; GitHub requires workflow write permission to install Actions configurations.
 
 `npm test` covers eligibility boundaries, lane ordering, compatible services, stable ties, unavailable stations, input validation, atomic assignment, **concurrent independent processes**, and database reopen/persistence. Browser tests exercise the complete reception flow, concurrent HTTP calls, keyboard focus, WCAG checks and 320/768/1024/1440px layouts. Actual benchmark output is in [docs/benchmark.json](docs/benchmark.json). The 200ms p95 is a target, not a hosted-service promise.
+
+The PostgreSQL suite uses the PGlite PostgreSQL engine to compare both backends and verify transaction rollback. To check a live PostgreSQL deployment, run `npm run verify:deployment -- https://your-service.onrender.com`. This creates and completes one fictional urgent consultation visit, checks simultaneous requests return 200/409, and restores the consultation station's paused setting. After redeploying the web service, run the same command with `--after-redeploy` to verify that the completed visit and original database seed survived. The local comparison artifact is ignored by Git.
 
 ## Demo data
 
@@ -70,16 +72,16 @@ Order: urgent → 60+ eligible minutes waiting → punctual appointment → norm
 
 ## Render deployment
 
-The supplied [render.yaml](render.yaml) defines **one paid Starter Node service and a 1GB persistent disk**, Singapore region. A cost-bearing deployment needs the account owner's approval. Render free service files are ephemeral, so a free service with a local SQLite file does not satisfy restart persistence. See [Render persistent disks](https://render.com/docs/disks).
+The supplied [render.yaml](render.yaml) defines **one free Node web service and one free PostgreSQL database**, both in Singapore. No paid disk or compute plan is configured. The web service uses the database's internal connection string, injected by Render; credentials are never stored in this repository. The database rejects external network connections.
 
-After connecting the repository in Render, create a Blueprint from `render.yaml` and review the plan. Build: `npm ci && npm run build`. Start: `npm run seed && npm start`. Set `NODE_VERSION=24.13.0`, `DATABASE_PATH=/var/data/queue.db`, and mount the disk at `/var/data`. Keep exactly one instance. Health check: `/api/health`. Seeding happens at runtime because the disk is unavailable during builds. Never set an ephemeral SQLite path for a durable deployment.
+After connecting the repository in Render, create a Blueprint from `render.yaml`. Build: `npm ci && npm run build`. Start: `npm run seed && npm start`. The Blueprint sets `NODE_VERSION=24.13.0` and `DATABASE_URL`. Health check: `/api/health`. Migration and idempotent seeding happen at runtime before the server starts. Data survives web service restarts and redeploys because it lives in PostgreSQL.
 
-Deployment status is reported separately at handover; this README does not claim a live deployment that has not been verified.
+**Free-tier limits:** Render's free web service sleeps after 15 idle minutes, so its next request may take about a minute to wake it. Free PostgreSQL is limited to 1GB, expires after 30 days and has no backups. Only one free PostgreSQL instance is permitted per workspace. This deployment is a time-limited demonstration, not permanent free storage. See [Render free-plan documentation](https://render.com/docs/free).
 
 ## Read these three files first
 
 1. [lib/queue.ts](lib/queue.ts): eligibility and explainable next-patient selection.
-2. [lib/store.ts](lib/store.ts): transactions, concurrency checks and persistence.
+2. [lib/postgres-store.ts](lib/postgres-store.ts) or [lib/store.ts](lib/store.ts): hosted or local transactions, concurrency checks and persistence. [lib/runtime-store.ts](lib/runtime-store.ts) selects the backend.
 3. [docs/design.md](docs/design.md): assumptions, diagrams, trade-offs and limitations.
 
 [docs/demo.md](docs/demo.md) contains a suggested 3–5 minute walkthrough. This is a fictional, unauthenticated take-home demonstration, not a production clinical system. It has no medical triage, patient names, exact ETAs, multi-test dependencies, no-show handling, user authentication or multi-site support. Anyone with access to a hosted demo can change its fictional queue.

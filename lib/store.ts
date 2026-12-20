@@ -8,35 +8,14 @@ import type {
   Service,
   Snapshot,
   Station,
-  Visit,
 } from "./types";
+import { QueueError } from "./queue-error";
+import { parseCheckIn } from "./check-in-input";
+import { visitFromRow } from "./visit-row";
+export { QueueError } from "./queue-error";
 
-export class QueueError extends Error {
-  constructor(
-    message: string,
-    public status = 400,
-  ) {
-    super(message);
-  }
-}
 type Row = Record<string, string | number | null>;
-function mapVisit(r: Row): Visit {
-  return {
-    id: Number(r.id),
-    token: String(r.token),
-    serviceId: String(r.service_id),
-    type: r.type as Visit["type"],
-    checkedInAt: Number(r.checked_in_at),
-    appointmentAt: r.appointment_at === null ? null : Number(r.appointment_at),
-    eligibleAt: Number(r.eligible_at),
-    urgent: !!r.urgent,
-    status: r.status as Visit["status"],
-    stationId: r.station_id as string | null,
-    startedAt: r.started_at === null ? null : Number(r.started_at),
-    completedAt: r.completed_at === null ? null : Number(r.completed_at),
-    reason: String(r.reason),
-  };
-}
+const mapVisit = visitFromRow;
 
 export class QueueStore {
   db: DatabaseSync;
@@ -56,6 +35,9 @@ export class QueueStore {
   }
   close() {
     this.db.close();
+  }
+  health() {
+    this.db.prepare("SELECT 1").get();
   }
   private transaction<T>(fn: () => T): T {
     this.db.exec("BEGIN IMMEDIATE");
@@ -237,37 +219,18 @@ export class QueueStore {
     }
   }
   checkIn(input: CheckInInput) {
+    const parsed = parseCheckIn(input);
+    const appointmentAt = parsed.appointmentAt;
     if (
-      !input ||
-      typeof input.token !== "string" ||
-      !/^[A-Z0-9][A-Z0-9-]{1,15}$/.test(input.token.trim().toUpperCase())
-    )
-      throw new QueueError(
-        "Use a fictional token with 2–16 letters, numbers or hyphens.",
-      );
-    if (!["walk_in", "appointment"].includes(input.type))
-      throw new QueueError("Choose walk-in or appointment.");
-    if (input.urgent !== undefined && typeof input.urgent !== "boolean")
-      throw new QueueError("Urgency must be a staff-entered boolean.");
-    if (
-      typeof input.serviceId !== "string" ||
+      typeof parsed.serviceId !== "string" ||
       !this.db
         .prepare("SELECT id FROM services WHERE id=?")
-        .get(input.serviceId)
+        .get(parsed.serviceId)
     )
       throw new QueueError("Choose an available service.");
-    const appointmentAt =
-      input.type === "appointment" && typeof input.appointmentAt === "string"
-        ? Date.parse(input.appointmentAt)
-        : null;
-    if (
-      input.type === "appointment" &&
-      (appointmentAt === null || !Number.isFinite(appointmentAt))
-    )
-      throw new QueueError("Enter a valid appointment date and time.");
     return this.transaction(() => {
       const now = this.clock();
-      const token = input.token.trim().toUpperCase();
+      const token = parsed.token;
       if (
         this.db
           .prepare("SELECT id FROM visits WHERE token=? AND status!='done'")
@@ -416,13 +379,4 @@ export class QueueStore {
       return { visit: this.visit(id), reason };
     });
   }
-}
-
-const globalStore = globalThis as unknown as { queueStore?: QueueStore };
-export function getStore() {
-  if (!globalStore.queueStore) {
-    globalStore.queueStore = new QueueStore();
-    globalStore.queueStore.seed();
-  }
-  return globalStore.queueStore;
 }

@@ -1,10 +1,13 @@
-import { getStore } from "@/lib/store";
+import { getStore } from "@/lib/runtime-store";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-export function GET() {
+export async function GET() {
   try {
-    getStore().db.prepare("SELECT 1").get();
-    return Response.json({ status: "ok" });
+    await (await getStore()).health();
+    return Response.json({
+      status: "ok",
+      storage: process.env.DATABASE_URL ? "postgresql" : "sqlite",
+    });
   } catch {
     return Response.json({ status: "unavailable" }, { status: 503 });
   }

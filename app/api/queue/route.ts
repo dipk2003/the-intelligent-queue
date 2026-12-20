@@ -1,12 +1,13 @@
-import { getStore, QueueError } from "@/lib/store";
+import { getStore } from "@/lib/runtime-store";
+import { QueueError } from "@/lib/queue-error";
 import { NextResponse } from "next/server";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 const headers = { "Cache-Control": "no-store" };
 
-export function GET() {
+export async function GET() {
   try {
-    return NextResponse.json(getStore().snapshot(), { headers });
+    return NextResponse.json(await (await getStore()).snapshot(), { headers });
   } catch (e) {
     console.error("Queue read failed", e);
     return NextResponse.json(
@@ -37,9 +38,9 @@ export async function POST(request: Request) {
     }
     if (!input || typeof input !== "object" || Array.isArray(input))
       throw new QueueError("Invalid action.");
-    const store = getStore();
+    const store = await getStore();
     let result;
-    if (input.action === "check_in") result = store.checkIn(input.visit);
+    if (input.action === "check_in") result = await store.checkIn(input.visit);
     else if (["call_next", "set_paused"].includes(input.action)) {
       if (
         typeof input.stationId !== "string" ||
@@ -48,19 +49,23 @@ export async function POST(request: Request) {
       )
         throw new QueueError("Station and version are required.");
       if (input.action === "call_next")
-        result = store.callNext(input.stationId, input.version);
+        result = await store.callNext(input.stationId, input.version);
       else {
         if (typeof input.paused !== "boolean")
           throw new QueueError("Paused must be boolean.");
-        result = store.setPaused(input.stationId, input.paused, input.version);
+        result = await store.setPaused(
+          input.stationId,
+          input.paused,
+          input.version,
+        );
       }
     } else if (input.action === "complete") {
       if (!Number.isSafeInteger(input.visitId) || input.visitId < 1)
         throw new QueueError("Valid visit ID required.");
-      result = store.complete(input.visitId);
+      result = await store.complete(input.visitId);
     } else throw new QueueError("Unknown action.");
     return NextResponse.json(
-      { result, snapshot: store.snapshot() },
+      { result, snapshot: await store.snapshot() },
       { headers },
     );
   } catch (e) {

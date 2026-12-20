@@ -7,7 +7,7 @@ Verified locally on 20 December 2026 with Node 24.13.0, Windows 11 and Google Ch
 | TypeScript strict check                    | Pass                                      |
 | ESLint                                     | Pass                                      |
 | Production Next.js build                   | Pass                                      |
-| Unit/database tests                        | 27 pass                                   |
+| Unit/database tests                        | 31 pass                                   |
 | Browser/API/accessibility/responsive tests | 9 pass                                    |
 | Runtime dependency audit                   | 0 known vulnerabilities at execution time |
 
@@ -17,9 +17,11 @@ The first browser runs exposed a nonexact test locator, dialog initial focus, in
 
 The repository was also cloned from GitHub into a fresh temporary directory. The documented `npm ci`, `npm run seed`, `npm test` and `npm run build` commands passed there, independently of the working directory's installed packages or database.
 
+The additional PostgreSQL suite executes SQL with the PGlite PostgreSQL engine. It compares the seed and complete lifecycle against SQLite, checks input/conflict behavior, verifies initialization preserves data and forces an event-write error to prove the assignment rolls back. It does not simulate independent network connections; deployed PostgreSQL HTTP concurrency is verified separately when the service is available.
+
 ## Measured benchmark
 
-Production local HTTP `POST /api/queue`, including full response transfer and JSON parsing; **not** click-to-screen or hosted latency. Intel i5-12500H, 16 logical CPUs, 15.6GiB RAM, Node 24.13.0. Ten warm-up calls followed by 100 measured calls per dataset. Before each call, all visits are restored to waiting and queue events cleared outside the timed interval. Each measured call actually assigns a patient.
+Production local SQLite HTTP `POST /api/queue`, including full response transfer and JSON parsing; **not** click-to-screen, PostgreSQL or hosted latency. Intel i5-12500H, 16 logical CPUs, 15.6GiB RAM, Node 24.13.0. Ten warm-up calls followed by 100 measured calls per dataset. Before each call, all visits are restored to waiting and queue events cleared outside the timed interval. Each measured call actually assigns a patient.
 
 | Waiting visits | p50     | p95     | Errors (including warm-up) |
 | -------------- | ------- | ------- | -------------------------- |
