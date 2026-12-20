@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
-import "@fontsource-variable/dm-sans";
-import "@fontsource-variable/manrope";
+import "@fontsource-variable/inter";
+import "@fontsource/instrument-serif/400.css";
+import "@fontsource/instrument-serif/400-italic.css";
 import "./globals.css";
+import "./reception-theme.css";
 export const metadata: Metadata = {
   title: "The Intelligent Queue · Reception",
   description:

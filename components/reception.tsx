@@ -2,8 +2,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Activity,
+  ArrowRight,
   ArrowUpRight,
-  Bell,
   Check,
   CheckCheck,
   CircleHelp,
@@ -12,6 +12,7 @@ import {
   ListOrdered,
   Plus,
   RefreshCw,
+  MoveUpRight,
   ShieldCheck,
   Users,
   X,
@@ -23,6 +24,8 @@ import { ActivityLog } from "./activity";
 import { minutes, time } from "./format";
 import type { CheckInInput, Snapshot } from "@/lib/types";
 import Link from "next/link";
+import { QueueVisual } from "./queue-visual";
+import { useReceptionMotion } from "./reception-motion";
 type View = "waiting" | "in_service" | "done" | "activity";
 
 export function Reception() {
@@ -34,6 +37,7 @@ export function Reception() {
   const [busy, setBusy] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [showRules, setShowRules] = useState(false);
+  const root = useReceptionMotion(!!data);
   const changing = useRef(false);
   const generation = useRef(0);
   const refresh = useCallback(async () => {
@@ -102,7 +106,7 @@ export function Reception() {
       ? Math.max(...ready.map((v) => minutes(v.eligibleAt, data.now)))
       : 0;
   return (
-    <div className="app-shell">
+    <div ref={root} className="app-shell">
       <a href="#main" className="skip-link">
         Skip to queue
       </a>
@@ -118,7 +122,9 @@ export function Reception() {
             </span>
           </span>
         </Link>
-        <div className="workspace-label">WORKSPACE</div>
+        <div className="workspace-label">
+          YOUR WORKSPACE <span>01</span>
+        </div>
         <nav aria-label="Main navigation">
           {(
             [
@@ -131,6 +137,7 @@ export function Reception() {
             <button
               key={id}
               className={`nav-item ${view === id ? "selected" : ""}`}
+              aria-label={label}
               onClick={() => setView(id)}
               aria-current={view === id ? "page" : undefined}
             >
@@ -146,7 +153,7 @@ export function Reception() {
           <div className="demo-tag">
             <ShieldCheck size={18} />
             <div>
-              <strong>A safer space to try</strong>
+              <strong>A space to explore.</strong>
               <p>
                 Demo data only.
                 <br />
@@ -166,7 +173,7 @@ export function Reception() {
             <span className="profile-avatar">DP</span>
             <div>
               <strong>Reception desk</strong>
-              <small>Single-centre demo</small>
+              <small>Clinic operations</small>
             </div>
             <span className="profile-online" />
           </div>
@@ -175,43 +182,55 @@ export function Reception() {
       <div className="main-shell">
         <header className="topbar">
           <div className="breadcrumb">
-            Workspace <span>/</span> <strong>Reception</strong>
+            CLINIC OPERATIONS <span>/</span> <strong>Reception desk</strong>
           </div>
           <div className="topbar-right">
-            <span className="demo-label">FICTIONAL CLINIC</span>
+            <span className="demo-label">
+              <span className="live-dot" /> LIVE WORKSPACE
+            </span>
             <span className="topbar-divider" />
-            <span className="desk-label">Front desk</span>
-            <Bell size={17} aria-hidden="true" />
+            <span className="desk-label">Fictional clinic · IST</span>
+            <span className="topbar-avatar">DP</span>
           </div>
         </header>
         <main id="main">
-          <div className="page-heading">
-            <div>
-              <div className="eyebrow date-label">
+          <section className="page-heading" aria-labelledby="reception-title">
+            <div className="hero-content">
+              <div className="hero-kicker">
                 <span className="live-dot" />
-                {data
-                  ? new Intl.DateTimeFormat("en-IN", {
-                      weekday: "long",
-                      day: "numeric",
-                      month: "long",
-                      timeZone: "Asia/Kolkata",
-                    }).format(data.now)
-                  : "RECEPTION WORKSPACE"}
-                <span className="timezone">IST</span>
+                THE INTELLIGENT QUEUE <span className="hero-kicker-line" />{" "}
+                RECEPTION
               </div>
-              <h1>A little order. A lot more care.</h1>
-              <p>
-                Your live queue, connected to the right people and stations.
+              <h1 id="reception-title">
+                <span className="hero-title-line">Good care starts</span>
+                <span className="hero-title-line">
+                  with a <em>clear queue.</em>
+                </span>
+              </h1>
+              <p className="hero-copy">
+                Every arrival has a next step. Make it the right one.
+                <br className="desktop-break" /> A fairer flow for patients. A
+                clearer day for your team.
               </p>
+              <div className="hero-actions">
+                <button
+                  className="button primary checkin-trigger"
+                  onClick={() => setCheckingIn(true)}
+                  disabled={!data}
+                >
+                  <Plus size={17} /> Check in patient <ArrowRight size={16} />
+                </button>
+                <button
+                  className="hero-rules"
+                  onClick={() => setShowRules(true)}
+                >
+                  How it works <MoveUpRight size={14} />
+                </button>
+              </div>
             </div>
-            <button
-              className="button primary checkin-trigger"
-              onClick={() => setCheckingIn(true)}
-              disabled={!data}
-            >
-              <Plus size={18} /> Check in patient
-            </button>
-          </div>
+            <QueueVisual />
+            <span className="hero-edition">DESIGNED AROUND PEOPLE / 001</span>
+          </section>
           {error && (
             <div className="error-banner" role="alert">
               <span>{error}</span>
@@ -311,7 +330,7 @@ export function Reception() {
                       .length.toString()
                       .padStart(2, "0")}
                   </div>
-                  <p>Care is in progress</p>
+                  <p>With a member of your team</p>
                 </div>
                 <div className="stat">
                   <div className="stat-label">
@@ -323,7 +342,7 @@ export function Reception() {
                       .length.toString()
                       .padStart(2, "0")}
                   </div>
-                  <p>Since this demo was started</p>
+                  <p>Visits completed this session</p>
                 </div>
                 <div className="stat">
                   <div className="stat-label">
@@ -340,6 +359,23 @@ export function Reception() {
                   </p>
                 </div>
               </div>
+              <div className="desk-heading">
+                <div>
+                  <span className="eyebrow">THE RECEPTION DESK</span>
+                  <h2>Keep the day moving.</h2>
+                </div>
+                <div className="desk-date">
+                  <span className="live-dot" />
+                  {new Intl.DateTimeFormat("en-IN", {
+                    weekday: "short",
+                    day: "numeric",
+                    month: "short",
+                    timeZone: "Asia/Kolkata",
+                  }).format(data.now)}
+                  <span className="desk-date-divider" />
+                  {time(data.now)} IST
+                </div>
+              </div>
               <div className="workspace-grid">
                 <div className="queue-column">
                   {view === "activity" ? (
@@ -352,10 +388,10 @@ export function Reception() {
                       <ShieldCheck size={19} />
                     </span>
                     <div>
-                      <strong>Not just first come. Fairly called.</strong>
+                      <strong>There’s a reason behind every call.</strong>
                       <p>
-                        Urgency, eligible wait and appointments. Always matched
-                        to a station that can help.
+                        Urgency, waiting time and appointments, considered
+                        together. Always with a compatible station.
                       </p>
                     </div>
                     <button

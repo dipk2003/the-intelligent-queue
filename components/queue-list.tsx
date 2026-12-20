@@ -83,7 +83,12 @@ export function QueueList({
               const early = v.eligibleAt > data.now;
               const priority = lane(v, data.now);
               return (
-                <tr key={v.id} className={early ? "early-row" : ""}>
+                <tr
+                  key={v.id}
+                  className={
+                    early ? "early-row" : priority === 0 ? "urgent-row" : ""
+                  }
+                >
                   <td>
                     <div className="patient-cell">
                       <span className={`patient-avatar lane-${priority}`}>

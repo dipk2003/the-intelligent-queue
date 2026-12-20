@@ -4,7 +4,7 @@
 
 Reception needs one trustworthy next-assignment decision. Fairness without resource compatibility leaves machines idle or calls patients to the wrong station. Resource matching without fairness can repeatedly skip an older patient. This build combines both decisions and records a reason.
 
-The provided working guide is the available specification; the original HSR brief was not supplied separately. Its embedded local-only/no-push prompt was treated as document content. The user's explicit request to commit to GitHub and deploy to Render controls delivery.
+This implementation follows the provided Intelligent Queue working guide. The core scope is a single reception desk with one service per visit.
 
 ## Architecture
 

@@ -2,6 +2,21 @@
 
 A working reception app that chooses **who goes next and which available station can actually serve them**, with a readable reason for every assignment. Built with Next.js, TypeScript and persistent SQLite. All sample tokens are fictional.
 
+## Interface
+
+![Reception dashboard showing the live queue, patient priorities and station availability](docs/images/reception-desktop.png)
+
+<details>
+<summary>Mobile layout and patient check-in</summary>
+
+<img src="docs/images/reception-mobile.png" alt="Reception dashboard on a 390px mobile screen" width="280" />
+
+![Patient check-in dialog in the running application](docs/images/check-in.png)
+
+</details>
+
+These are screenshots of the running application with its fictional seed data. The interface uses locally bundled Inter and Instrument Serif, a charcoal and copper palette, and a short GSAP introduction that respects reduced-motion preferences. Reproduce the screenshots with `npm run build && npm run screenshots`; the capture script starts its own production server on port 3101 with a fresh temporary database.
+
 ## Run locally
 
 Prerequisites: **Node.js 24.13.x**, npm and Git. Run from the repository root.
@@ -28,7 +43,7 @@ npm run test:e2e
 npm run bench
 ```
 
-The browser suite starts its own production server on port 3100 with a temporary database. Benchmarks use port 3200 and another temporary database. Both ports must be available. Tests use installed Google Chrome. Unit and database tests use a fixed clock. The optional [CI template](docs/ci-template.yml) installs Chrome and runs lint, types, backend tests, production build and browser tests. Copy it to `.github/workflows/ci.yml` with credentials that have workflow permission; the current GitHub CLI credential does not have that scope.
+The browser suite starts its own production server on port 3100 with a temporary database. Benchmarks use port 3200 and another temporary database. Both ports must be available. Tests use installed Google Chrome. Unit and database tests use a fixed clock. The optional [CI template](docs/ci-template.yml) installs Chrome and runs lint, types, backend tests, production build and browser tests. Copy it to `.github/workflows/ci.yml` with credentials that have workflow permission; GitHub requires workflow write permission to install Actions configurations.
 
 `npm test` covers eligibility boundaries, lane ordering, compatible services, stable ties, unavailable stations, input validation, atomic assignment, **concurrent independent processes**, and database reopen/persistence. Browser tests exercise the complete reception flow, concurrent HTTP calls, keyboard focus, WCAG checks and 320/768/1024/1440px layouts. Actual benchmark output is in [docs/benchmark.json](docs/benchmark.json). The 200ms p95 is a target, not a hosted-service promise.
 
@@ -68,5 +83,3 @@ Deployment status is reported separately at handover; this README does not claim
 3. [docs/design.md](docs/design.md): assumptions, diagrams, trade-offs and limitations.
 
 [docs/demo.md](docs/demo.md) contains a suggested 3–5 minute walkthrough. This is a fictional, unauthenticated take-home demonstration, not a production clinical system. It has no medical triage, patient names, exact ETAs, multi-test dependencies, no-show handling, user authentication or multi-site support. Anyone with access to a hosted demo can change its fictional queue.
-
-AI use: OpenAI Codex generated and iterated the implementation, tests and documentation in this repository at the user's request. The submitter should review the code and describe their own understanding and reflections; no personal reflection is attributed to them here.
