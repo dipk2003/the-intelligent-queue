@@ -27,7 +27,7 @@ async function main() {
   assert.equal(health.body.storage, "postgresql");
   const home = await fetch(base, { signal: AbortSignal.timeout(70_000) });
   assert.equal(home.status, 200);
-  assert.match(await home.text(), /Good care starts/);
+  assert.match(await home.text(), /id="reception-title"/);
   const initial = (await request("/api/queue")).body as Snapshot;
 
   if (process.argv.includes("--after-redeploy")) {

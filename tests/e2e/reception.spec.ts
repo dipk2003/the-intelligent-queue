@@ -8,7 +8,7 @@ test("reception: check-in, urgent compatible call, pause, completion, reopen and
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto("/");
   await expect(
-    page.getByRole("heading", { level: 1, name: /Good care starts/ }),
+    page.getByRole("heading", { level: 1, name: "Reception" }),
   ).toBeVisible();
   await expect(page.getByText("IQ-104", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Check in patient" }).click();

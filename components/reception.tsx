@@ -1,241 +1,101 @@
 "use client";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import {
-  Activity,
-  ArrowRight,
-  ArrowUpRight,
   Check,
-  CheckCheck,
+  ChevronRight,
   CircleHelp,
-  Clock3,
-  LayoutDashboard,
-  ListOrdered,
+  Info,
   Plus,
   RefreshCw,
-  MoveUpRight,
-  ShieldCheck,
-  Users,
   X,
 } from "lucide-react";
 import { CheckIn } from "./check-in";
 import { Stations } from "./stations";
 import { QueueList } from "./queue-list";
 import { ActivityLog } from "./activity";
-import { minutes, time } from "./format";
-import type { CheckInInput, Snapshot } from "@/lib/types";
-import Link from "next/link";
-import { QueueVisual } from "./queue-visual";
-import { useReceptionMotion } from "./reception-motion";
-type View = "waiting" | "in_service" | "done" | "activity";
+import { QueueSummary } from "./queue-summary";
+import { useQueue } from "./use-queue";
+import {
+  VIEW_DETAILS,
+  WorkspaceNavigation,
+  type QueueView,
+} from "./workspace-navigation";
+import { time } from "./format";
 
 export function Reception() {
-  const [data, setData] = useState<Snapshot | null>(null);
-  const [view, setView] = useState<View>("waiting");
+  const queue = useQueue();
+  const { data, error, notice, setNotice, busy, refreshing, refresh, save } =
+    queue;
+  const [view, setView] = useState<QueueView>("waiting");
   const [checkingIn, setCheckingIn] = useState(false);
-  const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [refreshing, setRefreshing] = useState(false);
   const [showRules, setShowRules] = useState(false);
-  const root = useReceptionMotion(!!data);
-  const changing = useRef(false);
-  const generation = useRef(0);
-  const refresh = useCallback(async () => {
-    if (changing.current) return;
-    const ticket = ++generation.current;
-    setRefreshing(true);
-    try {
-      const response = await fetch("/api/queue", { cache: "no-store" });
-      if (!response.ok)
-        throw new Error("Queue unavailable. Check your connection and retry.");
-      const next = await response.json();
-      if (ticket === generation.current && !changing.current) {
-        setData(next);
-        setError("");
-      }
-    } catch (e) {
-      if (ticket === generation.current)
-        setError(e instanceof Error ? e.message : "Could not load queue.");
-    } finally {
-      setRefreshing(false);
-    }
-  }, []);
-  useEffect(() => {
-    const initial = setTimeout(() => void refresh(), 0);
-    const timer = setInterval(() => void refresh(), 10000);
-    return () => {
-      clearTimeout(initial);
-      clearInterval(timer);
-    };
-  }, [refresh]);
-  async function save(action: Record<string, unknown>, propagate = false) {
-    if (changing.current) {
-      if (propagate)
-        throw new Error("Another change is being saved. Please retry.");
-      return;
-    }
-    changing.current = true;
-    generation.current++;
-    setBusy(true);
-    setError("");
-    try {
-      const response = await fetch("/api/queue", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(action),
-      });
-      const body = await response.json();
-      if (!response.ok) throw new Error(body.error || "Could not save change.");
-      setData(body.snapshot);
-      setNotice(
-        body.result.reason || "Patient checked in and added to the queue.",
-      );
-    } catch (e) {
-      const message = e instanceof Error ? e.message : "Could not save change.";
-      setError(message);
-      if (propagate) throw e;
-    } finally {
-      changing.current = false;
-      setBusy(false);
-    }
-  }
-  const waiting = data?.visits.filter((v) => v.status === "waiting") || [];
-  const ready = waiting.filter((v) => v.eligibleAt <= (data?.now || 0));
-  const longest =
-    ready.length && data
-      ? Math.max(...ready.map((v) => minutes(v.eligibleAt, data.now)))
-      : 0;
+  const page = VIEW_DETAILS[view];
+  const counts = {
+    waiting: data?.visits.filter((v) => v.status === "waiting").length || 0,
+    in_service:
+      data?.visits.filter((v) => v.status === "in_service").length || 0,
+    done: data?.visits.filter((v) => v.status === "done").length || 0,
+  };
   return (
-    <div ref={root} className="app-shell">
+    <div className="app-shell">
       <a href="#main" className="skip-link">
         Skip to queue
       </a>
-      <aside className="sidebar">
-        <Link href="/" className="brand" aria-label="Intelligent Queue home">
-          <span className="brand-mark">
-            <Activity size={24} />
-          </span>
-          <span>
-            intelligent
-            <span className="brand-second">
-              queue<span className="brand-period">.</span>
-            </span>
-          </span>
-        </Link>
-        <div className="workspace-label">
-          YOUR WORKSPACE <span>01</span>
-        </div>
-        <nav aria-label="Main navigation">
-          {(
-            [
-              { id: "waiting", label: "Reception", Icon: LayoutDashboard },
-              { id: "in_service", label: "In service", Icon: Users },
-              { id: "done", label: "Completed", Icon: CheckCheck },
-              { id: "activity", label: "Activity log", Icon: ListOrdered },
-            ] as const
-          ).map(({ id, label, Icon }) => (
-            <button
-              key={id}
-              className={`nav-item ${view === id ? "selected" : ""}`}
-              aria-label={label}
-              onClick={() => setView(id)}
-              aria-current={view === id ? "page" : undefined}
-            >
-              <Icon size={18} />
-              <span>{label}</span>
-              {id === "waiting" && (
-                <span className="nav-count">{waiting.length}</span>
-              )}
-            </button>
-          ))}
-        </nav>
-        <div className="sidebar-bottom">
-          <div className="demo-tag">
-            <ShieldCheck size={18} />
-            <div>
-              <strong>A space to explore.</strong>
-              <p>
-                Demo data only.
-                <br />
-                No real patient information.
-              </p>
-            </div>
-          </div>
-          <button
-            className="help-button"
-            onClick={() => setShowRules(!showRules)}
-            aria-expanded={showRules}
-          >
-            <CircleHelp size={17} /> How the queue works{" "}
-            <ArrowUpRight size={14} />
-          </button>
-          <div className="profile">
-            <span className="profile-avatar">DP</span>
-            <div>
-              <strong>Reception desk</strong>
-              <small>Clinic operations</small>
-            </div>
-            <span className="profile-online" />
-          </div>
-        </div>
-      </aside>
+      <WorkspaceNavigation
+        view={view}
+        onChange={setView}
+        counts={counts}
+        onShowRules={() => setShowRules(true)}
+      />
       <div className="main-shell">
         <header className="topbar">
           <div className="breadcrumb">
-            CLINIC OPERATIONS <span>/</span> <strong>Reception desk</strong>
+            Clinic operations
+            <ChevronRight size={13} />
+            <strong>{page.title}</strong>
           </div>
           <div className="topbar-right">
-            <span className="demo-label">
-              <span className="live-dot" /> LIVE WORKSPACE
+            <span className="demo-label">Demo clinic</span>
+            <span className={`connection-status ${data ? "connected" : ""}`}>
+              <span className="status-dot" />
+              {data ? "Live updates" : "Connecting"}
             </span>
-            <span className="topbar-divider" />
-            <span className="desk-label">Fictional clinic · IST</span>
-            <span className="topbar-avatar">DP</span>
           </div>
         </header>
         <main id="main">
-          <section className="page-heading" aria-labelledby="reception-title">
-            <div className="hero-content">
-              <div className="hero-kicker">
-                <span className="live-dot" />
-                THE INTELLIGENT QUEUE <span className="hero-kicker-line" />{" "}
-                RECEPTION
+          <div className="page-heading">
+            <div>
+              <div className="page-context">
+                CENTRE 01 <span>/</span> PATIENT OPERATIONS
               </div>
-              <h1 id="reception-title">
-                <span className="hero-title-line">Good care starts</span>
-                <span className="hero-title-line">
-                  with a <em>clear queue.</em>
-                </span>
-              </h1>
-              <p className="hero-copy">
-                Every arrival has a next step. Make it the right one.
-                <br className="desktop-break" /> A fairer flow for patients. A
-                clearer day for your team.
-              </p>
-              <div className="hero-actions">
-                <button
-                  className="button primary checkin-trigger"
-                  onClick={() => setCheckingIn(true)}
-                  disabled={!data}
-                >
-                  <Plus size={17} /> Check in patient <ArrowRight size={16} />
-                </button>
-                <button
-                  className="hero-rules"
-                  onClick={() => setShowRules(true)}
-                >
-                  How it works <MoveUpRight size={14} />
-                </button>
-              </div>
+              <h1 id="reception-title">{page.title}</h1>
+              <p>{page.description}</p>
             </div>
-            <QueueVisual />
-            <span className="hero-edition">DESIGNED AROUND PEOPLE / 001</span>
-          </section>
+            <div className="heading-actions">
+              <button
+                className="button secondary policy-trigger"
+                onClick={() => setShowRules(true)}
+              >
+                <CircleHelp size={16} />
+                Queue policy
+              </button>
+              <button
+                className="button primary checkin-trigger"
+                onClick={() => setCheckingIn(true)}
+                disabled={!data}
+              >
+                <Plus size={17} />
+                Check in patient
+              </button>
+            </div>
+          </div>
           {error && (
             <div className="error-banner" role="alert">
+              <Info size={17} />
               <span>{error}</span>
               <button onClick={() => void refresh()}>
-                Refresh queue <RefreshCw size={14} />
+                Refresh queue
+                <RefreshCw size={14} />
               </button>
             </div>
           )}
@@ -276,9 +136,9 @@ export function Reception() {
               </ol>
               <p>
                 Ties use earliest eligible time, then visit ID. Early arrival
-                does not build wait time before eligibility. A continuous urgent
-                surge can still delay other patients. These are demo rules, not
-                clinical policy.
+                does not build wait time before eligibility. These are
+                demonstration policies; continuous urgent demand can still delay
+                other patients.
               </p>
             </section>
           )}
@@ -291,7 +151,8 @@ export function Reception() {
               <div />
               <div />
               <div />
-              <p>Getting your reception desk ready…</p>
+              <div />
+              <p>Loading the reception queue…</p>
               {error && (
                 <button
                   className="button primary"
@@ -303,79 +164,7 @@ export function Reception() {
             </div>
           ) : (
             <>
-              <div className="stats">
-                <div className="stat">
-                  <div className="stat-label">
-                    Waiting patients <Users size={16} />
-                  </div>
-                  <div className="stat-value">
-                    {waiting.length.toString().padStart(2, "0")}
-                    <span className="stat-pill">{ready.length} ready</span>
-                  </div>
-                  <p>
-                    {waiting.length - ready.length} early{" "}
-                    {waiting.length - ready.length === 1
-                      ? "arrival"
-                      : "arrivals"}{" "}
-                    waiting for eligibility
-                  </p>
-                </div>
-                <div className="stat">
-                  <div className="stat-label">
-                    In service <Activity size={16} />
-                  </div>
-                  <div className="stat-value">
-                    {data.visits
-                      .filter((v) => v.status === "in_service")
-                      .length.toString()
-                      .padStart(2, "0")}
-                  </div>
-                  <p>With a member of your team</p>
-                </div>
-                <div className="stat">
-                  <div className="stat-label">
-                    Completed <CheckCheck size={16} />
-                  </div>
-                  <div className="stat-value">
-                    {data.visits
-                      .filter((v) => v.status === "done")
-                      .length.toString()
-                      .padStart(2, "0")}
-                  </div>
-                  <p>Visits completed this session</p>
-                </div>
-                <div className="stat">
-                  <div className="stat-label">
-                    Longest eligible wait <Clock3 size={16} />
-                  </div>
-                  <div className="stat-value">
-                    {longest}
-                    <span className="stat-unit">min</span>
-                  </div>
-                  <p>
-                    {longest >= 60
-                      ? "Long-wait protection is active"
-                      : "Measured from eligibility"}
-                  </p>
-                </div>
-              </div>
-              <div className="desk-heading">
-                <div>
-                  <span className="eyebrow">THE RECEPTION DESK</span>
-                  <h2>Keep the day moving.</h2>
-                </div>
-                <div className="desk-date">
-                  <span className="live-dot" />
-                  {new Intl.DateTimeFormat("en-IN", {
-                    weekday: "short",
-                    day: "numeric",
-                    month: "short",
-                    timeZone: "Asia/Kolkata",
-                  }).format(data.now)}
-                  <span className="desk-date-divider" />
-                  {time(data.now)} IST
-                </div>
-              </div>
+              <QueueSummary data={data} />
               <div className="workspace-grid">
                 <div className="queue-column">
                   {view === "activity" ? (
@@ -384,21 +173,21 @@ export function Reception() {
                     <QueueList data={data} view={view} />
                   )}
                   <div className="fairness-strip">
-                    <span className="fairness-icon">
-                      <ShieldCheck size={19} />
-                    </span>
-                    <div>
-                      <strong>There’s a reason behind every call.</strong>
-                      <p>
-                        Urgency, waiting time and appointments, considered
-                        together. Always with a compatible station.
-                      </p>
-                    </div>
+                    <Info size={17} />
+                    <p>
+                      <strong>How priority works</strong>
+                      <span>
+                        Urgency, eligible waiting time and appointments
+                        determine who is called next.
+                      </span>
+                    </p>
                     <button
+                      className="text-button"
                       aria-label="Read queue priority rules"
                       onClick={() => setShowRules(true)}
                     >
-                      <ArrowUpRight size={18} />
+                      View policy
+                      <ChevronRight size={14} />
                     </button>
                   </div>
                   {view !== "activity" && (
@@ -412,8 +201,10 @@ export function Reception() {
               </div>
               <footer className="page-footer">
                 <span>
-                  <span className="live-dot" /> Updated {time(data.now)} IST ·
-                  auto-refresh every 10s
+                  <span className="status-dot" />
+                  Updated {time(data.now)} IST{" "}
+                  <span className="footer-separator">·</span> Refreshes every 10
+                  seconds
                 </span>
                 <button
                   className="text-button"
@@ -423,11 +214,11 @@ export function Reception() {
                   <RefreshCw
                     size={13}
                     className={refreshing ? "spinning" : ""}
-                  />{" "}
+                  />
                   Refresh
                 </button>
                 <span className="footer-caption">
-                  Thoughtful flow. Better care.
+                  Fictional data · Single-centre demonstration
                 </span>
               </footer>
             </>
@@ -438,9 +229,7 @@ export function Reception() {
         <CheckIn
           services={data.services}
           onClose={() => setCheckingIn(false)}
-          onSave={(input: CheckInInput) =>
-            save({ action: "check_in", visit: input }, true)
-          }
+          onSave={(input) => save({ action: "check_in", visit: input }, true)}
         />
       )}
     </div>

@@ -68,7 +68,12 @@ export function QueueList({
           ))}
         </select>
       </div>
-      <div className="table-scroll">
+      <div
+        className="table-scroll"
+        role="region"
+        aria-label="Patient queue records"
+        tabIndex={0}
+      >
         <table>
           <thead>
             <tr>

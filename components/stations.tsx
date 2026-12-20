@@ -24,11 +24,17 @@ export function Stations({
     <section className="station-panel" aria-labelledby="station-heading">
       <div className="section-heading">
         <div>
-          <span className="eyebrow">LIVE AVAILABILITY</span>
           <h2 id="station-heading">
-            Service stations{" "}
+            Station availability{" "}
             <span className="count">{data.stations.length}</span>
           </h2>
+          <p className="station-summary">
+            {data.stations.filter((s) => !s.paused && !s.activeVisit).length}{" "}
+            open <span>·</span>{" "}
+            {data.stations.filter((s) => !s.paused && s.activeVisit).length}{" "}
+            busy <span>·</span> {data.stations.filter((s) => s.paused).length}{" "}
+            paused
+          </p>
         </div>
         <span className="live-dot" title="Refreshed every 10 seconds" />
       </div>
@@ -80,8 +86,8 @@ export function Stations({
               ) : (
                 <p className="station-message">
                   {s.paused
-                    ? "Unavailable for new visits. Queue position is preserved."
-                    : "Ready for the next compatible patient."}
+                    ? "Paused for new visits. Waiting patients keep their place."
+                    : "Ready to call an eligible patient."}
                 </p>
               )}
               <div className="station-actions">

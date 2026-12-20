@@ -40,7 +40,7 @@ async function main() {
       );
     mkdirSync("docs/images", { recursive: true });
     browser = await chromium.launch({ channel: "chrome" });
-    // Reduced motion provides the actual settled layout without timing a screenshot mid-intro.
+    // Capture the settled layout consistently, including on slower machines.
     const desktop = await browser.newContext({
       viewport: { width: 1600, height: 1100 },
       deviceScaleFactor: 1,

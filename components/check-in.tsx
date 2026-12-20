@@ -60,7 +60,7 @@ export function CheckIn({
     >
       <div className="dialog-heading">
         <div>
-          <span className="eyebrow">A GOOD START</span>
+          <span className="eyebrow">PATIENT REGISTRATION</span>
           <h2 id="checkin-title">Check in a patient</h2>
         </div>
         <button
